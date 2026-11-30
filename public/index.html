@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>my.web - Free Subdomain</title>
+<style>
+    :root { --bg: #0a0a0f; --panel: #151520; --text: #dcdcdc; --accent: #00ffcc; --border: #2a2a3a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    
+    .container { width: 100%; max-width: 500px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    h1 { text-align: center; color: var(--accent); letter-spacing: 2px; margin-bottom: 5px; text-shadow: 0 0 10px rgba(0,255,204,0.5); }
+    p.sub { text-align: center; color: #888; font-size: 13px; margin-bottom: 25px; }
+    
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 12px; color: #aaa; margin-bottom: 5px; font-weight: bold; }
+    .field input, .field textarea { width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); color: #fff; border-radius: 6px; outline: none; transition: 0.2s; font-family: inherit;}
+    .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 8px rgba(0,255,204,0.3); }
+    
+    .input-group { display: flex; align-items: center; background: #000; border: 1px solid var(--border); border-radius: 6px; padding-right: 10px; }
+    .input-group input { border: none; background: transparent; flex: 1; }
+    .input-group span { color: #888; font-size: 14px; font-weight: bold; }
+    
+    button { width: 100%; padding: 15px; background: var(--accent); color: #000; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+    button:hover { background: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+    button:disabled { background: #555; cursor: not-allowed; }
+    
+    #msg { text-align: center; margin-top: 15px; font-size: 14px; font-weight: bold; display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>MY.WEB</h1>
+    <p class="sub">Klaim subdomain gratis lo sekarang. Isi alasan kenapa lo pantas dapetinnya!</p>
+
+    <div class="field">
+        <label>Nama Subdomain</label>
+        <div class="input-group">
+            <input type="text" id="subdomain" placeholder="namalo" autocomplete="off">
+            <span>.my.web</span>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>URL Target (Website lo)</label>
+        <input type="url" id="target" placeholder="https://portofolio-lo.vercel.app">
+    </div>
+
+    <div class="field">
+        <label>Kenapa kamu mengeklaim domain free ini?</label>
+        <textarea id="reason" rows="4" placeholder="Ceritain singkat project lo atau alasan kenapa butuh domain ini..."></textarea>
+    </div>
+
+    <button id="btnSubmit" onclick="submitForm()">KIRIM PENGAJUAN</button>
+    <div id="msg"></div>
+</div>
+
+<script>
+    async function submitForm() {
+        const subdomain = document.getElementById('subdomain').value.trim().toLowerCase();
+        const target = document.getElementById('target').value.trim();
+        const reason = document.getElementById('reason').value.trim();
+        const btn = document.getElementById('btnSubmit');
+        const msg = document.getElementById('msg');
+
+        if (!subdomain || !target || !reason) {
+            msg.style.display = 'block';
+            msg.style.color = '#ff3366';
+            msg.innerText = 'Isi semua kolom dulu BOS!';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = 'MENGIRIM...';
+        msg.style.display = 'none';
+
+        try {
+            const res = await fetch('/api/apply', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subdomain, target, reason })
+            });
+            const data = await res.json();
+
+            msg.style.display = 'block';
+            if (data.success) {
+                msg.style.color = '#00ffcc';
+                msg.innerText = data.message;
+                document.getElementById('subdomain').value = '';
+                document.getElementById('target').value = '';
+                document.getElementById('reason').value = '';
+            } else {
+                msg.style.color = '#ff3366';
+                msg.innerText = data.message;
+            }
+        } catch (e) {
+            msg.style.display = 'block';
+            msg.style.color = '#ff3366';
+            msg.innerText = 'Gagal konek ke server.';
+        }
+
+        btn.disabled = false;
+        btn.innerText = 'KIRIM PENGAJUAN';
+    }
+</script>
+</body>
+              </html>
